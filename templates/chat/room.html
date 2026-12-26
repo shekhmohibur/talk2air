@@ -1,0 +1,138 @@
+{% extends "base.html" %}
+{% block content %}
+<!-- Split Hero -->
+<section class="relative overflow-hidden">
+  <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-10 pb-16 lg:pt-16 lg:pb-24 grid lg:grid-cols-12 gap-12 items-center">
+
+    <!-- Left Story & Value Prop -->
+    <div class="lg:col-span-7 space-y-6">
+      <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-brand-teal/10 dark:bg-brand-amber/15 text-brand-teal dark:text-brand-amber text-xs font-bold tracking-wide">
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+        REAL-TIME ANONYMOUS ADDA · VOICE & TEXT
+      </div>
+
+      <h1 class="text-4xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight text-brand-teal dark:text-white leading-[1.08]">
+        Talk to someone new in <span class="text-brand-coral dark:text-brand-amber">one tap.</span>
+      </h1>
+
+      <p class="text-base sm:text-lg text-slate-600 dark:text-slate-300 max-w-xl leading-relaxed">
+        Jump straight into anonymous voice or text chat without signing up. Create an account to add friends, play in-call games, and earn points for every verified hour of voice conversation.
+      </p>
+
+      <!-- Key Highlights -->
+      <div class="grid grid-cols-3 gap-4 pt-2 max-w-lg">
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-white/5 border border-brand-teal/10 dark:border-white/10 shadow-sm">
+          <div class="text-lg font-extrabold text-brand-teal dark:text-brand-amber">30 pts/hr</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">Voice talk rewards</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-white/5 border border-brand-teal/10 dark:border-white/10 shadow-sm">
+          <div class="text-lg font-extrabold text-brand-teal dark:text-brand-amber">BDT 50</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">Min payout (1,000 pts)</div>
+        </div>
+        <div class="p-3.5 rounded-2xl bg-white dark:bg-white/5 border border-brand-teal/10 dark:border-white/10 shadow-sm">
+          <div class="text-lg font-extrabold text-brand-teal dark:text-brand-amber">0 Video</div>
+          <div class="text-xs text-slate-500 dark:text-slate-400">Audio & text only</div>
+        </div>
+      </div>
+
+      <!-- App Download Strip -->
+      <div class="flex flex-wrap items-center gap-3 pt-2">
+        <a href="/download/" class="inline-flex items-center gap-2 px-5 py-3 rounded-2xl bg-brand-teal text-white font-bold text-sm hover:bg-brand-tealLight transition shadow-soft">
+          <svg class="w-4 h-4 text-brand-amber" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          Download Android App (Play + APK)
+        </a>
+        <a href="/how-it-works/" class="px-5 py-3 rounded-2xl text-sm font-bold text-brand-teal dark:text-slate-200 hover:bg-brand-teal/5 dark:hover:bg-white/10 transition">
+          How earning works →
+        </a>
+      </div>
+    </div>
+
+    <!-- Right Interactive Start Card -->
+    <div class="lg:col-span-5">
+      <div class="bg-white dark:bg-brand-tealDark rounded-[28px] p-6 sm:p-8 shadow-soft border border-brand-teal/10 dark:border-white/10">
+        <div class="flex items-center justify-between mb-6">
+          <div>
+            <h2 class="text-xl font-extrabold text-brand-teal dark:text-white">Start Chatting Now</h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">No account required for guests</p>
+          </div>
+          <span class="px-2.5 py-1 rounded-lg bg-brand-amber/20 text-brand-teal dark:text-brand-amber text-xs font-bold">18+ Only</span>
+        </div>
+
+        <!-- Mode Selector -->
+        <div class="grid grid-cols-2 gap-3 p-1.5 rounded-2xl bg-brand-sand dark:bg-brand-obsidian mb-6">
+          <button type="button" id="mode-voice" onclick="selectMode('voice')" class="py-3 rounded-xl text-sm font-bold bg-brand-teal text-white shadow-sm transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4 text-brand-amber" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z"/></svg>
+            Voice Call
+          </button>
+          <button type="button" id="mode-text" onclick="selectMode('text')" class="py-3 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-brand-teal transition flex items-center justify-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>
+            Text Chat
+          </button>
+        </div>
+
+        <!-- 18+ Confirmation -->
+        <label class="flex items-start gap-3 p-3.5 rounded-2xl bg-brand-cream dark:bg-white/5 border border-brand-teal/10 dark:border-white/10 cursor-pointer mb-6">
+          <input id="age-check" type="checkbox" checked class="mt-0.5 w-4 h-4 accent-brand-teal rounded" />
+          <span class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
+            I confirm I am at least <strong>18 years old</strong> and agree to Talk2Air's <a href="/terms/" class="underline font-semibold text-brand-teal dark:text-brand-amber">Terms</a> & <a href="/safety/" class="underline font-semibold text-brand-teal dark:text-brand-amber">Safety Rules</a>.
+          </span>
+        </label>
+
+        <button onclick="launchChat()" class="w-full py-4 rounded-2xl bg-brand-amber hover:bg-brand-amberHover text-brand-teal font-extrabold text-base shadow-glow transition active:scale-[0.99]">
+          Start Matching Now
+        </button>
+
+        <p class="mt-4 text-center text-xs text-slate-500 dark:text-slate-400">
+          Guests talk unlimited for free. <a href="/signup/" class="font-bold text-brand-teal dark:text-brand-amber underline">Sign up</a> to earn points on voice calls.
+        </p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works Section (AdSense-Ready Original Content) -->
+<section class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+  <div class="text-center max-w-2xl mx-auto mb-10">
+    <h2 class="text-2xl sm:text-3xl font-extrabold text-brand-teal dark:text-white">Built for real conversations, not clutter</h2>
+    <p class="mt-2 text-sm sm:text-base text-slate-600 dark:text-slate-400">Fast WebRTC audio, instant text, in-call games, and transparent voice-only point rewards.</p>
+  </div>
+
+  <div class="grid md:grid-cols-3 gap-6">
+    <div class="bg-white dark:bg-white/5 p-7 rounded-3xl border border-brand-teal/10 dark:border-white/10 shadow-sm">
+      <div class="w-11 h-11 rounded-2xl bg-brand-teal text-brand-amber flex items-center justify-center font-extrabold mb-4">1</div>
+      <h3 class="text-lg font-bold text-brand-teal dark:text-white">Match Instantly</h3>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Choose Voice or Text and connect with someone new in seconds. Skip anytime with one tap.</p>
+    </div>
+    <div class="bg-white dark:bg-white/5 p-7 rounded-3xl border border-brand-teal/10 dark:border-white/10 shadow-sm">
+      <div class="w-11 h-11 rounded-2xl bg-brand-teal text-brand-amber flex items-center justify-center font-extrabold mb-4">2</div>
+      <h3 class="text-lg font-bold text-brand-teal dark:text-white">Play & Make Friends</h3>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Play live Tic-Tac-Toe during calls and send friend requests to keep talking whenever you're both online.</p>
+    </div>
+    <div class="bg-white dark:bg-white/5 p-7 rounded-3xl border border-brand-teal/10 dark:border-white/10 shadow-sm">
+      <div class="w-11 h-11 rounded-2xl bg-brand-teal text-brand-amber flex items-center justify-center font-extrabold mb-4">3</div>
+      <h3 class="text-lg font-bold text-brand-teal dark:text-white">Earn Voice Points</h3>
+      <p class="mt-2 text-sm text-slate-600 dark:text-slate-400 leading-relaxed">Logged-in users earn 30 points per verified voice hour (100 pts = BDT 5) and withdraw from BDT 50 via bKash, Nagad, Rocket, or Bank.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+let selectedMode = 'voice';
+function selectMode(mode) {
+  selectedMode = mode;
+  const v = document.getElementById('mode-voice');
+  const t = document.getElementById('mode-text');
+  const active = 'py-3 rounded-xl text-sm font-bold bg-brand-teal text-white shadow-sm transition flex items-center justify-center gap-2';
+  const inactive = 'py-3 rounded-xl text-sm font-bold text-slate-600 dark:text-slate-300 hover:text-brand-teal transition flex items-center justify-center gap-2';
+  v.className = mode === 'voice' ? active : inactive;
+  t.className = mode === 'text' ? active : inactive;
+}
+function launchChat() {
+  if (!document.getElementById('age-check').checked) {
+    alert('You must confirm you are 18+ to start chatting.');
+    return;
+  }
+  window.location.href = `/chat/${selectedMode}/`;
+}
+</script>
+{% endblock %}

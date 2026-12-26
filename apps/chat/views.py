@@ -1,3 +1,7 @@
 from django.shortcuts import render
 
-# Create your views here.
+
+def chat_room(request, mode):
+    if mode not in ("voice", "text"):
+        mode = "voice"
+    return render(request, "chat/room.html", {"mode": mode})

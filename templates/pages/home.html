@@ -1,18 +1,246 @@
 {% extends "base.html" %}
+{% block title %}Talk2Air — Anonymous Voice & Text Chat{% endblock %}
+
 {% block content %}
-<section class="max-w-6xl mx-auto px-4 py-12 grid md:grid-cols-2 gap-10 items-center">
-  <div>
-    <span class="inline-block px-3 py-1 rounded-full bg-brand-teal/10 text-brand-teal text-xs font-semibold mb-4">talk.piccoit.com</span>
-    <h1 class="text-4xl font-extrabold text-brand-teal leading-tight">Instant Anonymous Voice & Text Chat</h1>
-    <p class="mt-4 text-slate-600">Start talking with strangers right away—no sign-up needed. Sign in to add friends, track talk time, and earn points on voice calls.</p>
-  </div>
-  <div class="bg-white rounded-3xl shadow-lg p-8 border border-slate-200">
-    <h2 class="text-xl font-bold text-brand-teal mb-4">Start a Conversation</h2>
-    <div class="grid grid-cols-2 gap-3">
-      <button class="py-4 rounded-2xl bg-brand-amber text-brand-teal font-bold hover:opacity-90">Voice Chat</button>
-      <button class="py-4 rounded-2xl bg-brand-teal text-white font-bold hover:opacity-90">Text Chat</button>
+<div class="max-w-7xl w-full mx-auto px-4 py-4 flex-1 flex flex-col">
+
+  <!-- Mode Switcher & Status Bar -->
+  <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+    <div class="inline-flex p-1 rounded-lg bg-neutral-200/70 dark:bg-neutral-800 border border-neutral-200 dark:border-neutral-700">
+      <button id="tab-voice" onclick="switchMode('voice')" class="px-4 py-1.5 rounded-md text-sm font-semibold bg-white dark:bg-brand-darkCard text-brand-teal dark:text-white shadow-sm">
+        Voice + Text
+      </button>
+      <button id="tab-text" onclick="switchMode('text')" class="px-4 py-1.5 rounded-md text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white">
+        Text Only
+      </button>
     </div>
-    <p class="mt-4 text-xs text-slate-500">18+ only. Guests talk free with no limit; logged-in accounts earn points on voice calls.</p>
+
+    <div class="flex items-center gap-3 text-xs">
+      <div class="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-white dark:bg-brand-darkCard border border-neutral-200 dark:border-neutral-800">
+        <span id="status-dot" class="w-2 h-2 rounded-full bg-neutral-400"></span>
+        <span id="status-text" class="font-medium text-neutral-700 dark:text-neutral-300">Idle</span>
+      </div>
+      <div id="call-timer" class="font-mono font-medium px-3 py-1.5 rounded-lg bg-white dark:bg-brand-darkCard border border-neutral-200 dark:border-neutral-800 text-neutral-700 dark:text-neutral-300">00:00</div>
+    </div>
   </div>
-</section>
+
+  <!-- Main Chat Workspace -->
+  <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[540px]">
+
+    <!-- Left Panel: Voice Call Stage (hidden in Text-Only mode) -->
+    <section id="voice-panel" class="lg:col-span-5 bg-white dark:bg-brand-darkCard rounded-xl border border-neutral-200 dark:border-neutral-800 flex flex-col justify-between p-6">
+      <div class="flex items-center justify-between text-xs text-neutral-500 pb-4 border-b border-neutral-100 dark:border-neutral-800">
+        <span>Audio Channel</span>
+        <span>WebRTC · No Recording</span>
+      </div>
+
+      <div class="my-auto py-10 text-center">
+        <div id="partner-avatar" class="w-20 h-20 mx-auto rounded-full bg-brand-teal/10 dark:bg-brand-teal/40 border border-brand-teal/20 flex items-center justify-center text-2xl font-bold text-brand-teal dark:text-brand-amber">
+          ?
+        </div>
+        <h2 id="partner-name" class="mt-4 text-lg font-semibold">Not connected</h2>
+        <p id="partner-meta" class="text-xs text-neutral-500 mt-1">Click Start to match with a stranger</p>
+        <audio id="remote-audio" autoplay playsinline></audio>
+      </div>
+
+      <!-- Call Controls -->
+      <div class="pt-4 border-t border-neutral-100 dark:border-neutral-800 flex items-center gap-2">
+        <button id="btn-start" onclick="startMatch()" class="flex-1 py-2.5 px-4 rounded-lg bg-brand-teal hover:bg-brand-tealHover text-white font-semibold text-sm disabled:opacity-40">
+          Start
+        </button>
+        <button id="btn-mute" onclick="toggleMute()" disabled class="py-2.5 px-3.5 rounded-lg border border-neutral-300 dark:border-neutral-700 text-sm font-medium hover:bg-neutral-50 dark:hover:bg-neutral-800 disabled:opacity-40">
+          Mute
+        </button>
+        <button id="btn-next" onclick="nextMatch()" disabled class="py-2.5 px-3.5 rounded-lg bg-brand-amber hover:bg-brand-amberHover text-brand-teal font-semibold text-sm disabled:opacity-40">
+          Next
+        </button>
+        <button id="btn-end" onclick="endMatch()" disabled class="py-2.5 px-3.5 rounded-lg bg-brand-coral hover:opacity-90 text-white font-semibold text-sm disabled:opacity-40">
+          End
+        </button>
+      </div>
+    </section>
+
+    <!-- Right Panel: Live Text Chat (expands to full width in Text-Only mode) -->
+    <section id="text-panel" class="lg:col-span-7 bg-white dark:bg-brand-darkCard rounded-xl border border-neutral-200 dark:border-neutral-800 flex flex-col min-h-[460px]">
+      <!-- Text Header -->
+      <div class="px-4 py-3 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between">
+        <div class="text-sm font-semibold">Live Chat</div>
+        <!-- Compact controls shown only in Text-Only mode -->
+        <div id="text-only-controls" class="hidden flex items-center gap-2">
+          <button onclick="startMatch()" id="btn-start-text" class="px-3 py-1.5 rounded-lg bg-brand-teal text-white text-xs font-semibold disabled:opacity-40">Start</button>
+          <button onclick="nextMatch()" id="btn-next-text" disabled class="px-3 py-1.5 rounded-lg bg-brand-amber text-brand-teal text-xs font-semibold disabled:opacity-40">Next</button>
+          <button onclick="endMatch()" id="btn-end-text" disabled class="px-3 py-1.5 rounded-lg bg-brand-coral text-white text-xs font-semibold disabled:opacity-40">End</button>
+        </div>
+      </div>
+
+      <!-- Messages Stream -->
+      <div id="messages" class="flex-1 overflow-y-auto p-4 space-y-2.5 text-sm">
+        <div id="empty-hint" class="h-full flex items-center justify-center text-xs text-neutral-400">
+          Messages will appear here once you are matched.
+        </div>
+      </div>
+
+      <div id="typing-indicator" class="px-4 h-5 text-xs text-neutral-400"></div>
+
+      <!-- Input Bar -->
+      <form id="text-form" class="p-3 border-t border-neutral-100 dark:border-neutral-800 flex gap-2">
+        <input id="text-input" type="text" placeholder="Write a message..." disabled autocomplete="off"
+          class="flex-1 px-3.5 py-2 rounded-lg bg-neutral-50 dark:bg-brand-darkBg border border-neutral-200 dark:border-neutral-700 text-sm focus:outline-none focus:border-brand-teal disabled:opacity-50" />
+        <button id="send-btn" type="submit" disabled class="px-4 py-2 rounded-lg bg-brand-teal hover:bg-brand-tealHover text-white text-sm font-semibold disabled:opacity-40">
+          Send
+        </button>
+      </form>
+    </section>
+
+  </div>
+</div>
+
+<script>
+let currentMode = "voice"; // "voice" (Voice + Text) or "text" (Text Only)
+let ws = null, pc = null, localStream = null, timerInterval = null, seconds = 0, muted = false;
+
+function connectSocket(mode) {
+  if (ws) { ws.onclose = null; ws.close(); }
+  const scheme = location.protocol === "https:" ? "wss" : "ws";
+  ws = new WebSocket(`${scheme}://${location.host}/ws/chat/${mode}/`);
+  ws.onmessage = handleSocketMessage;
+}
+
+function switchMode(mode) {
+  if (currentMode === mode) return;
+  endMatch();
+  currentMode = mode;
+
+  const isVoice = mode === "voice";
+  document.getElementById("voice-panel").classList.toggle("hidden", !isVoice);
+  document.getElementById("text-only-controls").classList.toggle("hidden", isVoice);
+  const textPanel = document.getElementById("text-panel");
+  textPanel.className = isVoice
+    ? "lg:col-span-7 bg-white dark:bg-brand-darkCard rounded-xl border border-neutral-200 dark:border-neutral-800 flex flex-col min-h-[460px]"
+    : "lg:col-span-12 bg-white dark:bg-brand-darkCard rounded-xl border border-neutral-200 dark:border-neutral-800 flex flex-col min-h-[540px]";
+
+  const activeTab = "px-4 py-1.5 rounded-md text-sm font-semibold bg-white dark:bg-brand-darkCard text-brand-teal dark:text-white shadow-sm";
+  const idleTab = "px-4 py-1.5 rounded-md text-sm font-medium text-neutral-600 dark:text-neutral-400 hover:text-neutral-900 dark:hover:text-white";
+  document.getElementById("tab-voice").className = isVoice ? activeTab : idleTab;
+  document.getElementById("tab-text").className = isVoice ? idleTab : activeTab;
+
+  connectSocket(mode);
+}
+
+function setStatus(label, dotClass) {
+  document.getElementById("status-text").textContent = label;
+  document.getElementById("status-dot").className = `w-2 h-2 rounded-full ${dotClass}`;
+}
+
+function setControls(inCall) {
+  ["btn-start", "btn-start-text"].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = inCall; });
+  ["btn-next", "btn-end", "btn-mute", "btn-next-text", "btn-end-text"].forEach(id => { const el = document.getElementById(id); if (el) el.disabled = !inCall; });
+  document.getElementById("text-input").disabled = !inCall;
+  document.getElementById("send-btn").disabled = !inCall;
+}
+
+function startTimer() {
+  stopTimer();
+  seconds = 0;
+  timerInterval = setInterval(() => {
+    seconds++;
+    const m = String(Math.floor(seconds / 60)).padStart(2, "0");
+    const s = String(seconds % 60).padStart(2, "0");
+    document.getElementById("call-timer").textContent = `${m}:${s}`;
+  }, 1000);
+}
+
+function stopTimer() {
+  if (timerInterval) clearInterval(timerInterval);
+  timerInterval = null;
+  document.getElementById("call-timer").textContent = "00:00";
+}
+
+async function initWebRTC(isInitiator) {
+  pc = new RTCPeerConnection({ iceServers: [{ urls: "stun:stun.l.google.com:19302" }] });
+  localStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+  localStream.getTracks().forEach(t => pc.addTrack(t, localStream));
+  pc.ontrack = (e) => { document.getElementById("remote-audio").srcObject = e.streams[0]; };
+  pc.onicecandidate = (e) => { if (e.candidate) ws.send(JSON.stringify({ type: "webrtc.ice", candidate: e.candidate })); };
+  if (isInitiator) {
+    const offer = await pc.createOffer();
+    await pc.setLocalDescription(offer);
+    ws.send(JSON.stringify({ type: "webrtc.offer", sdp: offer }));
+  }
+}
+
+function cleanupCall() {
+  stopTimer();
+  if (pc) { pc.close(); pc = null; }
+  if (localStream) { localStream.getTracks().forEach(t => t.stop()); localStream = null; }
+  setControls(false);
+}
+
+async function handleSocketMessage(event) {
+  const data = JSON.parse(event.data);
+  if (data.type === "queue.waiting") {
+    setStatus("Searching...", "bg-brand-amber");
+  } else if (data.type === "match.found") {
+    setStatus("Connected", "bg-emerald-500");
+    setControls(true);
+    startTimer();
+    document.getElementById("messages").innerHTML = "";
+    document.getElementById("partner-name").textContent = data.partner_name;
+    document.getElementById("partner-avatar").textContent = data.partner_name.charAt(0).toUpperCase();
+    document.getElementById("partner-meta").textContent = currentMode === "voice" ? "Voice + Text active" : "Text chat active";
+    if (currentMode === "voice") await initWebRTC(data.is_initiator);
+  } else if (data.type === "webrtc.offer" && pc) {
+    await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+    const answer = await pc.createAnswer();
+    await pc.setLocalDescription(answer);
+    ws.send(JSON.stringify({ type: "webrtc.answer", sdp: answer }));
+  } else if (data.type === "webrtc.answer" && pc) {
+    await pc.setRemoteDescription(new RTCSessionDescription(data.sdp));
+  } else if (data.type === "webrtc.ice" && pc && data.candidate) {
+    await pc.addIceCandidate(new RTCIceCandidate(data.candidate));
+  } else if (data.type === "chat.message") {
+    const box = document.getElementById("messages");
+    const row = document.createElement("div");
+    row.className = data.is_self ? "flex justify-end" : "flex justify-start";
+    row.innerHTML = `<div class="max-w-[75%] px-3.5 py-2 rounded-xl ${data.is_self ? 'bg-brand-teal text-white' : 'bg-neutral-100 dark:bg-neutral-800 text-neutral-900 dark:text-neutral-100'}">${data.text}</div>`;
+    box.appendChild(row);
+    box.scrollTop = box.scrollHeight;
+  } else if (data.type === "call.ended") {
+    setStatus("Disconnected", "bg-brand-coral");
+    document.getElementById("partner-name").textContent = "Stranger disconnected";
+    cleanupCall();
+  }
+}
+
+function startMatch() {
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "queue.join" }));
+}
+function nextMatch() {
+  cleanupCall();
+  setStatus("Searching...", "bg-brand-amber");
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "call.next" }));
+}
+function endMatch() {
+  cleanupCall();
+  setStatus("Idle", "bg-neutral-400");
+  if (ws && ws.readyState === WebSocket.OPEN) ws.send(JSON.stringify({ type: "call.end" }));
+}
+function toggleMute() {
+  if (!localStream) return;
+  muted = !muted;
+  localStream.getAudioTracks().forEach(t => t.enabled = !muted);
+  document.getElementById("btn-mute").textContent = muted ? "Unmute" : "Mute";
+}
+
+document.getElementById("text-form").addEventListener("submit", (e) => {
+  e.preventDefault();
+  const input = document.getElementById("text-input");
+  const text = input.value.trim();
+  if (!text || !ws) return;
+  ws.send(JSON.stringify({ type: "chat.message", text }));
+  input.value = "";
+});
+
+connectSocket("voice");
+</script>
 {% endblock %}

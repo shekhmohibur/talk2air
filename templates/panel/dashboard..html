@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel — Talk2Air{% endblock %}
+{% block content %}
+<div class="min-h-screen flex bg-brand-cream">
+  <!-- Panel Sidebar -->
+  <aside class="w-60 bg-brand-teal text-white p-6 space-y-2 hidden md:block">
+    <h2 class="text-lg font-extrabold text-brand-amber mb-6">Talk2Air Panel</h2>
+    <button onclick="showTab('overview')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10">Overview</button>
+    <button onclick="showTab('users')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10">Users & Roles</button>
+    <button onclick="showTab('payouts')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10">Payout Queue</button>
+    <button onclick="showTab('audit')" class="w-full text-left px-4 py-2.5 rounded-xl hover:bg-white/10">Audit Log</button>
+  </aside>
+
+  <!-- Main Workspace -->
+  <div class="flex-1 p-6 max-w-6xl mx-auto">
+    <div id="panel-alert" class="hidden mb-4 p-3 rounded-xl bg-brand-coral/10 text-brand-coral text-sm"></div>
+
+    <!-- Overview Tab -->
+    <section id="tab-overview" class="space-y-6">
+      <h1 class="text-2xl font-extrabold text-brand-teal">Live Dashboard</h1>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="bg-white p-5 rounded-2xl shadow border border-slate-200"><div class="text-xs text-slate-500">Total Users</div><div id="stat-users" class="text-2xl font-bold text-brand-teal mt-1">-</div></div>
+        <div class="bg-white p-5 rounded-2xl shadow border border-slate-200"><div class="text-xs text-slate-500">Active Sessions</div><div id="stat-sessions" class="text-2xl font-bold text-brand-teal mt-1">-</div></div>
+        <div class="bg-white p-5 rounded-2xl shadow border border-slate-200"><div class="text-xs text-slate-500">Pending Payouts</div><div id="stat-payouts" class="text-2xl font-bold text-brand-amber mt-1">-</div></div>
+        <div class="bg-white p-5 rounded-2xl shadow border border-slate-200"><div class="text-xs text-slate-500">VPN Blocks</div><div id="stat-vpn" class="text-2xl font-bold text-brand-coral mt-1">-</div></div>
+      </div>
+    </section>
+
+    <!-- Users Tab -->
+    <section id="tab-users" class="hidden space-y-4">
+      <h1 class="text-2xl font-extrabold text-brand-teal">Users & Roles</h1>
+      <div id="users-list" class="bg-white rounded-2xl shadow border border-slate-200 divide-y"></div>
+    </section>
+
+    <!-- Payouts Tab -->
+    <section id="tab-payouts" class="hidden space-y-4">
+      <h1 class="text-2xl font-extrabold text-brand-teal">Payout Queue</h1>
+      <div id="payouts-list" class="bg-white rounded-2xl shadow border border-slate-200 divide-y"></div>
+    </section>
+
+    <!-- Audit Tab -->
+    <section id="tab-audit" class="hidden space-y-4">
+      <h1 class="text-2xl font-extrabold text-brand-teal">Audit Log</h1>
+      <div id="audit-list" class="bg-white rounded-2xl shadow border border-slate-200 divide-y text-sm"></div>
+    </section>
+  </div>
+</div>
+
+<script>
+const headers = () => ({
+  'Content-Type': 'application/json',
+  'Authorization': `Bearer ${localStorage.getItem('t2a_access') || ''}`
+});
+
+function showTab(name) {
+  ['overview', 'users', 'payouts', 'audit'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name);
+  });
+  if (name === 'overview') loadStats();
+  if (name === 'users') loadUsers();
+  if (name === 'payouts') loadPayouts();
+  if (name === 'audit') loadAudit();
+}
+
+async function loadStats() {
+  const res = await fetch('/panel/api/stats/', { headers: headers() });
+  if (!res.ok) return showError('Sign in with an admin account to access the panel.');
+  const d = await res.json();
+  document.getElementById('stat-users').textContent = d.total_users;
+  document.getElementById('stat-sessions').textContent = d.active_sessions;
+  document.getElementById('stat-payouts').textContent = d.pending_payouts;
+  document.getElementById('stat-vpn').textContent = d.vpn_blocks;
+}
+
+async function loadUsers() {
+  const res = await fetch('/panel/api/users/', { headers: headers() });
+  const list = await res.json();
+  document.getElementById('users-list').innerHTML = list.map(u => `
+    <div class="p-4 flex items-center justify-between">
+      <div>
+        <div class="font-bold text-brand-teal">${u.display_name} <span class="text-xs font-normal text-slate-500">(${u.email})</span></div>
+        <div class="text-xs text-slate-500">Role: ${u.role} · Level ${u.level} · ${u.is_banned ? 'BANNED' : 'Active'}</div>
+      </div>
+      <div class="flex gap-2">
+        <button onclick="userAction('${u.id}', 'reset_device')" class="px-3 py-1.5 text-xs rounded-lg bg-slate-100 hover:bg-slate-200">Reset Device</button>
+        <button onclick="userAction('${u.id}', 'toggle_ban')" class="px-3 py-1.5 text-xs rounded-lg bg-brand-coral text-white">${u.is_banned ? 'Unban' : 'Ban'}</button>
+      </div>
+    </div>`).join('');
+}
+
+async function userAction(id, action) {
+  await fetch(`/panel/api/users/${id}/action/`, { method: 'POST', headers: headers(), body: JSON.stringify({ action }) });
+  loadUsers();
+}
+
+async function loadPayouts() {
+  const res = await fetch('/panel/api/payouts/', { headers: headers() });
+  const list = await res.json();
+  document.getElementById('payouts-list').innerHTML = list.length ? list.map(p => `
+    <div class="p-4 flex items-center justify-between">
+      <div>
+        <div class="font-bold text-brand-teal">${p.user_email} — BDT ${p.amount_bdt} (${p.points} pts)</div>
+        <div class="text-xs text-slate-500">${p.method.toUpperCase()} · ${p.account_number} (${p.account_holder_name}) · Status: ${p.status}</div>
+      </div>
+      ${p.status === 'pending' ? `
+      <div class="flex gap-2">
+        <button onclick="payoutAction('${p.id}', 'approve')" class="px-3 py-1.5 text-xs rounded-lg bg-brand-teal text-white">Approve</button>
+        <button onclick="payoutAction('${p.id}', 'reject')" class="px-3 py-1.5 text-xs rounded-lg bg-brand-coral text-white">Reject</button>
+      </div>` : ''}
+    </div>`).join('') : '<div class="p-6 text-sm text-slate-500">No payout requests yet.</div>';
+}
+
+async function payoutAction(id, action) {
+  await fetch(`/panel/api/payouts/${id}/action/`, { method: 'POST', headers: headers(), body: JSON.stringify({ action }) });
+  loadPayouts();
+}
+
+async function loadAudit() {
+  const res = await fetch('/panel/api/audit-logs/', { headers: headers() });
+  const list = await res.json();
+  document.getElementById('audit-list').innerHTML = list.map(l => `
+    <div class="p-3 flex justify-between">
+      <span><strong>${l.actor}</strong> · ${l.action} · ${l.target}</span>
+      <span class="text-xs text-slate-400">${new Date(l.created_at).toLocaleString()}</span>
+    </div>`).join('');
+}
+
+function showError(msg) {
+  const el = document.getElementById('panel-alert');
+  el.textContent = msg;
+  el.classList.remove('hidden');
+}
+
+loadStats();
+</script>
+{% endblock %}

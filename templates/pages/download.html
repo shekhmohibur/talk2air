@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Download Talk2Air App{% endblock %}
+{% block content %}
+<section class="max-w-4xl mx-auto px-4 py-12">
+  <h1 class="text-3xl font-extrabold text-brand-teal">Download Talk2Air</h1>
+  <p class="mt-2 text-slate-600">Talk anonymously on Android with the same real-time voice, text, friends, and point wallet.</p>
+
+  <div class="mt-8 grid md:grid-cols-2 gap-6">
+    <!-- Android -->
+    <div class="bg-white rounded-3xl p-6 shadow border border-slate-200">
+      <h2 class="text-xl font-bold text-brand-teal">Android App</h2>
+      <p class="text-sm text-slate-500 mt-1">Version {{ site.apk_version }}{% if site.apk_size %} · {{ site.apk_size }}{% endif %}</p>
+      <div class="mt-6 flex flex-col gap-3">
+        {% if site.play_store_url %}
+          <a href="{{ site.play_store_url }}" target="_blank" class="text-center py-3 rounded-xl bg-brand-teal text-white font-bold hover:opacity-90">Get it on Google Play</a>
+        {% else %}
+          <span class="text-center py-3 rounded-xl bg-slate-100 text-slate-500 text-sm">Google Play link coming soon</span>
+        {% endif %}
+
+        {% if site.apk_file %}
+          <a href="{{ site.apk_file.url }}" download class="text-center py-3 rounded-xl bg-brand-amber text-brand-teal font-bold hover:opacity-90">Download Direct APK</a>
+        {% else %}
+          <span class="text-center py-3 rounded-xl bg-slate-100 text-slate-500 text-sm">Direct APK not uploaded yet</span>
+        {% endif %}
+      </div>
+    </div>
+
+    <!-- iOS -->
+    <div class="bg-white rounded-3xl p-6 shadow border border-slate-200">
+      <h2 class="text-xl font-bold text-brand-teal">iOS App</h2>
+      <div class="mt-6">
+        {% if site.ios_store_url and not site.ios_coming_soon %}
+          <a href="{{ site.ios_store_url }}" target="_blank" class="block text-center py-3 rounded-xl bg-brand-teal text-white font-bold">Download on App Store</a>
+        {% else %}
+          <span class="block text-center py-3 rounded-xl bg-slate-100 text-slate-500 text-sm">iOS App — Coming Soon</span>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}
