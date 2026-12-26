@@ -18,6 +18,7 @@ urlpatterns = [
     # Public web pages
     path("login/", account_views.login_page, name="login"),
     path("signup/", account_views.signup_page, name="signup"),
+    path("dashboard/", account_views.dashboard_page, name="dashboard"),
     path("chat/", include("apps.chat.urls")),
     path("", include("apps.pages.urls")),
 ]

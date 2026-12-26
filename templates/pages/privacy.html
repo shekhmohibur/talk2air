@@ -1,0 +1,75 @@
+{% extends "base.html" %}
+{% block title %}Privacy Policy — Talk2Air{% endblock %}
+
+{% block content %}
+<div class="min-h-dvh flex flex-col">
+  <!-- Minimal Header -->
+  <header class="h-14 px-4 sm:px-6 bg-white dark:bg-[#131817] border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between sticky top-0 z-30">
+    <a href="/" class="flex items-center gap-2 font-bold text-[15px] tracking-tight text-brand-teal dark:text-white">
+      <span class="w-7 h-7 rounded-lg bg-brand-teal text-brand-amber flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+      </span>
+      Talk2Air
+    </a>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleTheme()" class="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer" title="Toggle theme">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+      <a href="/" class="px-3.5 py-1.5 rounded-lg text-[13px] font-semibold bg-brand-teal text-white hover:bg-brand-tealHover transition">Back to Chat</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+    <div class="space-y-2">
+      <div class="text-xs font-semibold uppercase tracking-wider text-brand-teal dark:text-brand-amber">Legal</div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Privacy Policy</h1>
+      <p class="text-xs text-neutral-500">Last updated: {% now "F j, Y" %}</p>
+    </div>
+
+    <div class="bg-white dark:bg-[#131817] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 space-y-6 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">1. Voice & Text Privacy</h2>
+        <p><strong>No Audio Recording:</strong> Voice calls run peer-to-peer over encrypted WebRTC. Talk2Air does not record, store, or archive your audio.</p>
+        <p><strong>Ephemeral Text:</strong> Live chat messages are relayed in real time and are not stored permanently once a session ends.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">2. Information We Collect</h2>
+        <ul class="list-disc pl-5 space-y-1.5">
+          <li><strong>Account Data:</strong> Display name, email address, and encrypted password if you register.</li>
+          <li><strong>Session & Security Data:</strong> IP address, device identifier, and session duration used strictly for matchmaking, anti-fraud/VPN detection, and calculating voice reward points.</li>
+          <li><strong>Payout Details:</strong> bKash, Nagad, Rocket, or Bank account information submitted voluntarily when requesting a withdrawal.</li>
+        </ul>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">3. How We Use Your Data</h2>
+        <p>We use your information solely to operate matchmaking, credit voice rewards, verify and process payouts, prevent abuse/multi-accounting, and respond to support requests. We never sell your personal data to third parties.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">4. Cookies & Local Storage</h2>
+        <p>We use browser storage for essential functionality only—such as keeping you signed in (JWT session) and remembering your light/dark theme preference.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">5. Data Deletion</h2>
+        <p>You may request deletion of your account and associated personal data at any time by contacting <a href="mailto:support@talk2air.com" class="text-brand-teal dark:text-brand-amber font-medium hover:underline">support@talk2air.com</a> or submitting a request via <a href="/contact/" class="text-brand-teal dark:text-brand-amber font-medium hover:underline">our contact page</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="py-5 px-4 border-t border-neutral-200/80 dark:border-neutral-800 text-xs text-neutral-400">
+    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <span>© {% now "Y" %} Talk2Air · 18+ only</span>
+      <div class="flex gap-4">
+        <a href="/terms/" class="hover:text-neutral-700 dark:hover:text-neutral-200">Terms</a>
+        <a href="/safety/" class="hover:text-neutral-700 dark:hover:text-neutral-200">Safety</a>
+        <a href="/contact/" class="hover:text-neutral-700 dark:hover:text-neutral-200">Contact</a>
+      </div>
+    </div>
+  </footer>
+</div>
+{% endblock %}

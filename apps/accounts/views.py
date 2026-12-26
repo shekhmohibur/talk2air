@@ -39,3 +39,11 @@ def login_page(request):
 
 def signup_page(request):
     return render(request, "accounts/signup.html")
+
+
+def dashboard_page(request):
+    # Public render view: the template loads the real profile + wallet
+    # via /api/v1/accounts/me/ and /api/v1/earning/wallet/ using the JWT
+    # stored in localStorage (same pattern as the home lobby). No login
+    # required on the server side; signed-out users see an empty state.
+    return render(request, "accounts/dashboard.html")

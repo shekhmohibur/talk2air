@@ -1,0 +1,80 @@
+{% extends "base.html" %}
+{% block title %}Terms of Service — Talk2Air{% endblock %}
+
+{% block content %}
+<div class="min-h-dvh flex flex-col">
+  <!-- Minimal Header -->
+  <header class="h-14 px-4 sm:px-6 bg-white dark:bg-[#131817] border-b border-neutral-200/80 dark:border-neutral-800 flex items-center justify-between sticky top-0 z-30">
+    <a href="/" class="flex items-center gap-2 font-bold text-[15px] tracking-tight text-brand-teal dark:text-white">
+      <span class="w-7 h-7 rounded-lg bg-brand-teal text-brand-amber flex items-center justify-center">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 18.75a6 6 0 006-6v-1.5m-6 7.5a6 6 0 01-6-6v-1.5m6 7.5v3.75m-3.75 0h7.5M12 15.75a3 3 0 01-3-3V4.5a3 3 0 116 0v8.25a3 3 0 01-3 3z"/></svg>
+      </span>
+      Talk2Air
+    </a>
+    <div class="flex items-center gap-2">
+      <button onclick="toggleTheme()" class="w-8 h-8 rounded-lg flex items-center justify-center text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition cursor-pointer" title="Toggle theme">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+      </button>
+      <a href="/" class="px-3.5 py-1.5 rounded-lg text-[13px] font-semibold bg-brand-teal text-white hover:bg-brand-tealHover transition">Back to Chat</a>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-3xl w-full mx-auto px-4 sm:px-6 py-10 sm:py-14 space-y-8">
+    <div class="space-y-2">
+      <div class="text-xs font-semibold uppercase tracking-wider text-brand-teal dark:text-brand-amber">Legal</div>
+      <h1 class="text-2xl sm:text-3xl font-bold tracking-tight">Terms of Service</h1>
+      <p class="text-xs text-neutral-500">Last updated: {% now "F j, Y" %}</p>
+    </div>
+
+    <div class="bg-white dark:bg-[#131817] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-6 sm:p-8 space-y-6 text-sm text-neutral-600 dark:text-neutral-400 leading-relaxed">
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">1. Eligibility (18+ Only)</h2>
+        <p>You must be at least 18 years old to use Talk2Air. By accessing the site or Android app, you confirm that you meet this age requirement. Accounts found to belong to minors will be terminated immediately.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">2. Acceptable Use</h2>
+        <p>You agree not to use Talk2Air for harassment, hate speech, threats, sexually explicit or non-consensual content, scams, spam, or any illegal activity. Violations result in an immediate, permanent ban without notice.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">3. Accounts, Devices & Anti-Fraud</h2>
+        <p>Registered accounts are limited to one account per person and bound to a single device. Using VPNs, proxies, emulators, bots, or idle/looped audio to manipulate matchmaking or voice rewards is strictly prohibited and forfeits all accrued points.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">4. Voice Rewards & Payouts</h2>
+        <p>Signed-in users earn points on verified voice calls (30 pts/hr; 100 pts = ৳5; minimum withdrawal 1,000 pts / ৳50). All payout requests (bKash, Nagad, Rocket, or Bank) undergo manual review. Talk2Air reserves the right to reject fraudulent payouts or adjust earning rates with prior notice.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">5. Premium Subscriptions</h2>
+        <p>Premium upgrades are manually verified and non-refundable once activated, except where required by law or in the case of a duplicate billing error.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">6. Disclaimer & Liability</h2>
+        <p>Talk2Air connects you with unverified strangers. We are not responsible for user conduct or content shared during live sessions. Use the platform at your own discretion and never share sensitive personal or financial information.</p>
+      </section>
+
+      <section class="space-y-2">
+        <h2 class="text-base font-bold text-neutral-900 dark:text-white">7. Contact</h2>
+        <p>Questions about these terms? Reach us at <a href="/contact/" class="text-brand-teal dark:text-brand-amber font-medium hover:underline">our contact page</a> or <a href="mailto:support@talk2air.com" class="text-brand-teal dark:text-brand-amber font-medium hover:underline">support@talk2air.com</a>.</p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Minimal Footer -->
+  <footer class="py-5 px-4 border-t border-neutral-200/80 dark:border-neutral-800 text-xs text-neutral-400">
+    <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-3">
+      <span>© {% now "Y" %} Talk2Air · 18+ only</span>
+      <div class="flex gap-4">
+        <a href="/privacy/" class="hover:text-neutral-700 dark:hover:text-neutral-200">Privacy</a>
+        <a href="/safety/" class="hover:text-neutral-700 dark:hover:text-neutral-200">Safety</a>
+        <a href="/contact/" class="hover:text-neutral-700 dark:hover:text-neutral-200">Contact</a>
+      </div>
+    </div>
+  </footer>
+</div>
+{% endblock %}

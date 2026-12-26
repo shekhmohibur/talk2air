@@ -12,6 +12,12 @@ urlpatterns = [
     path("ads.txt", views.ads_txt, name="ads_txt"),
     path("robots.txt", views.robots_txt, name="robots_txt"),
     path("sitemap.xml", views.sitemap_xml, name="sitemap_xml"),
+    path("safety/", views.safety_page, name="safety"),
+    path("contact/", views.contact_page, name="contact"),
+    path("earning/", views.earning_page, name="earning"),
+    path("terms/", views.terms_page, name="terms"),
+    path("privacy/", views.privacy_page, name="privacy"),
+    path("how-it-works/", views.how_it_works_page, name="how_it_works"),
     # CMS pages (how-it-works, earning, about, safety, faq, privacy, terms, cookies)
     path("<slug:slug>/", views.static_page, name="static_page"),
 ]

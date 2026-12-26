@@ -1,0 +1,111 @@
+{% extends "base.html" %}
+{% block title %}My Dashboard — Talk2Air{% endblock %}
+
+{% block content %}
+<div class="max-w-3xl mx-auto px-4 py-8 space-y-6">
+  <div class="flex items-center justify-between gap-3">
+    <h1 class="text-2xl font-bold text-brand-teal dark:text-white">My Dashboard</h1>
+    <a href="/" class="text-sm font-medium text-brand-teal dark:text-brand-amber hover:underline">← Back to chat</a>
+  </div>
+
+  <!-- Signed-out empty state (no fake data: shown until the real API answers) -->
+  <div id="guest-state" class="hidden bg-white dark:bg-[#131817] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-8 text-center space-y-4">
+    <p class="text-neutral-600 dark:text-neutral-300">Sign in to see your dashboard — profile, points, earnings and recent activity.</p>
+    <div class="flex items-center justify-center gap-3">
+      <a href="/login/" class="px-5 py-2.5 rounded-xl bg-brand-teal text-white text-sm font-semibold">Sign In</a>
+      <a href="/signup/" class="px-5 py-2.5 rounded-xl bg-brand-amber text-brand-teal text-sm font-semibold">Create Account</a>
+    </div>
+  </div>
+
+  <!-- Signed-in dashboard (all values loaded live from the API) -->
+  <div id="dashboard-state" class="hidden space-y-6">
+    <!-- Profile -->
+    <section class="bg-white dark:bg-[#131817] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-5 flex items-center gap-4">
+      <div id="dash-avatar" class="w-14 h-14 rounded-full bg-brand-teal text-brand-amber flex items-center justify-center text-xl font-bold shrink-0">?</div>
+      <div class="min-w-0 flex-1">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span id="dash-name" class="text-lg font-bold truncate">—</span>
+          <span id="dash-level" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-brand-amber/20 text-brand-amber border border-brand-amber/40">Lvl —</span>
+          <span id="dash-verified" class="hidden text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-500/15 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Verified</span>
+        </div>
+        <div id="dash-email" class="text-sm text-neutral-500 truncate">—</div>
+        <div id="dash-role" class="text-xs text-neutral-400 mt-0.5">—</div>
+      </div>
+      <a href="/" class="shrink-0 px-4 py-2 rounded-xl bg-brand-amber text-brand-teal text-xs font-bold hover:bg-brand-amberHover transition">Start Chatting</a>
+    </section>
+
+    <!-- Wallet -->
+    <section class="grid grid-cols-3 gap-4">
+      <div class="bg-brand-teal rounded-2xl p-5 text-white">
+        <div class="text-[11px] uppercase tracking-wide text-white/70">Points</div>
+        <div id="dash-points" class="text-2xl font-bold mt-1 text-brand-amber">—</div>
+      </div>
+      <div class="bg-white dark:bg-[#131817] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-5">
+        <div class="text-[11px] uppercase tracking-wide text-neutral-500">Balance (BDT)</div>
+        <div id="dash-bdt" class="text-2xl font-bold mt-1">—</div>
+      </div>
+      <div class="bg-white dark:bg-[#131817] rounded-2xl border border-neutral-200/80 dark:border-neutral-800 p-5">
+        <div class="text-[11px] uppercase tracking-wide text-neutral-500">Voice Time</div>
+        <div id="dash-voice" class="text-2xl font-bold mt-1">—</div>
+      </div>
+    </section>
+
+    <!-- Recent activity -->
+    <section class="bg-white dark:bg-[#131817] rounded-2xl border border-neutral-200/80 dark:border-neutral-800">
+      <h2 class="px-5 pt-4 pb-2 text-sm font-bold">Recent Activity</h2>
+      <div id="dash-ledger" class="divide-y divide-neutral-200/70 dark:divide-neutral-800 text-sm"></div>
+    </section>
+
+    <!-- Quick links -->
+    <section class="flex flex-wrap gap-2">
+      <a href="/earning/" class="px-4 py-2 rounded-xl bg-white dark:bg-[#131817] border border-neutral-200/80 dark:border-neutral-800 text-sm font-medium hover:border-brand-teal transition">Earnings & Payouts</a>
+      <a href="/how-it-works/" class="px-4 py-2 rounded-xl bg-white dark:bg-[#131817] border border-neutral-200/80 dark:border-neutral-800 text-sm font-medium hover:border-brand-teal transition">How It Works</a>
+      <a href="/safety/" class="px-4 py-2 rounded-xl bg-white dark:bg-[#131817] border border-neutral-200/80 dark:border-neutral-800 text-sm font-medium hover:border-brand-teal transition">Safety</a>
+    </section>
+  </div>
+</div>
+
+<script>
+(function () {
+  const token = localStorage.getItem('t2a_access');
+  if (!token) { document.getElementById('guest-state').classList.remove('hidden'); return; }
+  const headers = { 'Authorization': 'Bearer ' + token };
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const fmtVoice = secs => {
+    secs = Number(secs) || 0;
+    const h = Math.floor(secs / 3600), m = Math.floor((secs % 3600) / 60);
+    return h > 0 ? h + 'h ' + m + 'm' : m + 'm';
+  };
+
+  Promise.all([
+    fetch('/api/v1/accounts/me/', { headers }).then(r => r.ok ? r.json() : null),
+    fetch('/api/v1/earning/wallet/', { headers }).then(r => r.ok ? r.json() : null),
+  ]).then(([me, wallet]) => {
+    if (!me) { document.getElementById('guest-state').classList.remove('hidden'); return; }
+    document.getElementById('dashboard-state').classList.remove('hidden');
+    document.getElementById('dash-avatar').textContent = (me.display_name || me.email || '?').charAt(0).toUpperCase();
+    document.getElementById('dash-name').textContent = me.display_name || me.email;
+    document.getElementById('dash-email').textContent = me.email;
+    document.getElementById('dash-role').textContent = (me.role_code || 'user') + (me.created_at ? ' · Joined ' + me.created_at.slice(0, 10) : '');
+    document.getElementById('dash-level').textContent = 'Lvl ' + (me.profile?.level ?? wallet?.level ?? 1);
+    if (me.is_verified) document.getElementById('dash-verified').classList.remove('hidden');
+    if (wallet) {
+      document.getElementById('dash-points').textContent = wallet.balance_points;
+      document.getElementById('dash-bdt').textContent = '৳' + wallet.balance_bdt;
+      document.getElementById('dash-voice').textContent = fmtVoice(wallet.total_voice_seconds);
+      const box = document.getElementById('dash-ledger');
+      const entries = wallet.recent_ledger || [];
+      box.innerHTML = entries.length ? entries.map(e => `
+        <div class="px-5 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <div class="font-medium truncate">${esc(e.note || e.entry_type)}</div>
+            <div class="text-xs text-neutral-500">${esc(e.entry_type)} · ${esc((e.created_at || '').slice(0, 10))}</div>
+          </div>
+          <span class="shrink-0 font-mono text-sm ${Number(e.points) >= 0 ? 'text-emerald-600 dark:text-emerald-400' : 'text-brand-coral'}">${Number(e.points) >= 0 ? '+' : ''}${esc(e.points)}</span>
+        </div>`).join('')
+        : '<div class="px-5 py-4 text-xs text-neutral-500">No activity yet — start chatting to earn points.</div>';
+    }
+  }).catch(() => document.getElementById('guest-state').classList.remove('hidden'));
+})();
+</script>
+{% endblock %}

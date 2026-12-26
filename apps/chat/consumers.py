@@ -5,16 +5,31 @@ from channels.generic.websocket import AsyncWebsocketConsumer
 from channels.db import database_sync_to_async
 from django.utils import timezone
 from .models import ChatMessage, TalkSession
+from apps.moderation.utils import check_message, is_user_or_ip_banned
 
 # In-memory queue for local dev; swap to Redis list in production
 WAITING_QUEUES = {"voice": [], "text": []}
 ACTIVE_ROOMS = {}
 
 
+def _get_client_ip(scope):
+    headers = dict(scope.get("headers", []))
+    xff = headers.get(b"x-forwarded-for")
+    if xff:
+        return xff.decode().split(",")[0].strip()
+    client = scope.get("client")
+    return client[0] if client else None
+
+
 class ChatConsumer(AsyncWebsocketConsumer):
     async def connect(self):
-        self.mode = self.scope["url_route"]["kwargs"]["mode"]
+        self.client_ip = _get_client_ip(self.scope)
         self.user = self.scope.get("user")
+        if await database_sync_to_async(is_user_or_ip_banned)(self.user, self.client_ip):
+            await self.close(code=4003)
+            return
+
+        self.mode = self.scope["url_route"]["kwargs"]["mode"]
         self.peer_id = str(self.user.id) if (self.user and self.user.is_authenticated) else f"guest_{uuid.uuid4().hex[:8]}"
         self.display_name = self.user.display_name if (self.user and self.user.is_authenticated) else f"Guest{random.randint(1000, 9999)}"
         self.room_group_name = None
@@ -29,8 +44,10 @@ class ChatConsumer(AsyncWebsocketConsumer):
         })
 
     async def disconnect(self, close_code):
-        self._remove_from_queue()
-        await self._leave_room(reason="disconnect")
+        if hasattr(self, "mode"):
+            self._remove_from_queue()
+        if hasattr(self, "room_group_name"):
+            await self._leave_room(reason="disconnect")
 
     async def receive(self, text_data):
         data = json.loads(text_data)
@@ -49,18 +66,41 @@ class ChatConsumer(AsyncWebsocketConsumer):
                 )
         elif event_type == "chat.message":
             text = (data.get("text") or "").strip()
-            if text and self.room_group_name:
-                if self.session_id:
-                    await self._save_message(self.session_id, self.peer_id, text)
-                await self.channel_layer.group_send(
-                    self.room_group_name,
-                    {
-                        "type": "relay.chat",
-                        "sender": self.peer_id,
-                        "display_name": self.display_name,
-                        "text": text,
-                    },
-                )
+            if not text or not self.room_group_name:
+                return
+
+            result = await database_sync_to_async(check_message)(
+                text, self.user, self.client_ip
+            )
+
+            if result["action"] == "ban":
+                await self.send_json({"type": "moderation.banned", "reason": result["reason"]})
+                await self._leave_room(reason="banned")
+                await self.close(code=4003)
+                return
+
+            if result["action"] == "block":
+                await self.send_json({"type": "moderation.warning", "message": result["reason"]})
+                return
+
+            if result["action"] == "warn":
+                text = result["text"]
+                await self.send_json({
+                    "type": "moderation.warning",
+                    "message": f"Watch your language (Strike {result['strikes']}/3).",
+                })
+
+            if self.session_id:
+                await self._save_message(self.session_id, self.peer_id, text)
+            await self.channel_layer.group_send(
+                self.room_group_name,
+                {
+                    "type": "relay.chat",
+                    "sender": self.peer_id,
+                    "display_name": self.display_name,
+                    "text": text,
+                },
+            )
         elif event_type == "chat.typing":
             if self.room_group_name:
                 await self.channel_layer.group_send(

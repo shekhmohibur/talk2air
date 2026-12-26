@@ -1,10 +1,9 @@
-from django.http import HttpResponse
+from django.http import HttpResponse, JsonResponse
 from django.shortcuts import get_object_or_404, render
 from rest_framework import permissions, status
 from rest_framework.response import Response
 from rest_framework.views import APIView
 from .models import BlogPost, ContactMessage, Page, SiteSetting
-
 
 def home(request):
     return render(request, "pages/home.html", {"site": SiteSetting.get_solo()})
@@ -22,6 +21,17 @@ def download_page(request):
 def contact_page(request):
     return render(request, "pages/contact.html")
 
+def earning_page(request):
+    return render(request, "pages/earning.html")
+
+def how_it_works_page(request):
+    return render(request, "pages/how_it_works.html")
+
+def terms_page(request):
+    return render(request, "pages/terms.html")
+
+def privacy_page(request):
+    return render(request, "pages/privacy.html")
 
 def blog_list(request):
     posts = BlogPost.objects.filter(is_published=True)
@@ -31,6 +41,24 @@ def blog_list(request):
 def blog_detail(request, slug):
     post = get_object_or_404(BlogPost, slug=slug, is_published=True)
     return render(request, "pages/blog_detail.html", {"post": post})
+
+def safety_page(request):
+    return render(request, "pages/safety.html")
+
+def contact_page(request):
+    if request.method == "POST":
+        name = request.POST.get("name", "").strip()
+        email = request.POST.get("email", "").strip()
+        topic = request.POST.get("topic", "general").strip()
+        message = request.POST.get("message", "").strip()
+
+        if not email or not message:
+            return JsonResponse({"ok": False, "error": "Email and message are required."}, status=400)
+
+        # TODO: Save to a ContactMessage model or send via send_mail()
+        return JsonResponse({"ok": True, "message": "Message received. Our team will reply within 24–48 hours."})
+
+    return render(request, "pages/contact.html")
 
 
 class ContactAPIView(APIView):

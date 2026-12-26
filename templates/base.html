@@ -2,108 +2,48 @@
 <html lang="en" class="h-full">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>{% block title %}Talk2Air{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
-            mono: ['"JetBrains Mono"', 'monospace'],
-          },
-          colors: {
-            brand: {
-              teal: '#063F35',
-              tealHover: '#085245',
-              amber: '#FFB703',
-              amberHover: '#E5A400',
-              coral: '#C2541D',
-              surface: '#F7F6F2',
-              darkBg: '#0E1211',
-              darkCard: '#151B19',
-            }
-          }
-        }
-      }
+  <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+  <style type="text/tailwindcss">
+    @custom-variant dark (&:where(.dark, .dark *));
+    @theme {
+      --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", monospace;
+      /* Talk2Air brand palette (spec §7): deep teal-green base, warm amber
+         primary actions, coral alerts, soft cream backgrounds. */
+      --color-brand-teal: #063F35;
+      --color-brand-tealHover: #085245;
+      --color-brand-tealLight: #0A5A48;
+      --color-brand-tealDark: #04231D;
+      --color-brand-amber: #FFB703;
+      --color-brand-amberHover: #E5A300;
+      --color-brand-coral: #C2541D;
+      --color-brand-coralHover: #A84315;
+      --color-brand-cream: #FFF9EC;
+      --color-brand-sand: #F6F0E4;
+      --color-brand-obsidian: #0B0F0E;
+      --shadow-soft: 0 10px 30px -12px rgb(6 63 53 / 0.25);
+      --shadow-glow: 0 8px 24px -6px rgb(255 183 3 / 0.45);
     }
-  </script>
+    @keyframes wave {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .wave-bar { animation: wave 1s ease-in-out infinite; transform-origin: center; }
+  </style>
 </head>
-<body class="h-full font-sans bg-brand-surface text-neutral-900 dark:bg-brand-darkBg dark:text-neutral-100 antialiased">
-  <div class="min-h-full flex flex-col">
-    <!-- Compact App Header -->
-    <header class="h-14 bg-white dark:bg-brand-darkCard border-b border-neutral-200 dark:border-neutral-800 sticky top-0 z-40">
-      <div class="max-w-7xl mx-auto h-full px-4 flex items-center justify-between">
-        <div class="flex items-center gap-6">
-          <a href="/" class="flex items-center gap-2 font-bold text-base tracking-tight text-brand-teal dark:text-white">
-            <span class="w-7 h-7 rounded-lg bg-brand-teal text-brand-amber flex items-center justify-center text-xs font-bold">T2A</span>
-            Talk2Air
-          </a>
-          <nav class="hidden md:flex items-center gap-5 text-sm font-medium text-neutral-600 dark:text-neutral-400">
-            <a href="/earning/" class="hover:text-neutral-900 dark:hover:text-white">Earning</a>
-            <a href="/download/" class="hover:text-neutral-900 dark:hover:text-white">Android App</a>
-            <a href="/safety/" class="hover:text-neutral-900 dark:hover:text-white">Safety</a>
-            <a href="/blog/" class="hover:text-neutral-900 dark:hover:text-white">Blog</a>
-          </nav>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <button onclick="toggleTheme()" class="p-2 rounded-lg text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800" title="Toggle theme">
-            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
-          </button>
-          <div id="topbar-auth" class="flex items-center gap-2">
-            <a href="/login/" class="px-3 py-1.5 rounded-lg text-sm font-medium text-neutral-700 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800">Sign in</a>
-            <a href="/signup/" class="px-3.5 py-1.5 rounded-lg text-sm font-semibold bg-brand-teal text-white hover:bg-brand-tealHover">Sign up</a>
-          </div>
-        </div>
-      </div>
-    </header>
-
-    <main class="flex-1 flex flex-col">
-      {% block content %}{% endblock %}
-    </main>
-
-    <!-- Minimal Footer -->
-    <footer class="bg-white dark:bg-brand-darkCard border-t border-neutral-200 dark:border-neutral-800 text-xs text-neutral-500">
-      <div class="max-w-7xl mx-auto px-4 py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-        <div>© {% now "Y" %} Talk2Air · talk.piccoit.com · 18+ only</div>
-        <div class="flex flex-wrap items-center gap-4">
-          <a href="/about/" class="hover:text-neutral-900 dark:hover:text-white">About</a>
-          <a href="/how-it-works/" class="hover:text-neutral-900 dark:hover:text-white">How It Works</a>
-          <a href="/faq/" class="hover:text-neutral-900 dark:hover:text-white">FAQ</a>
-          <a href="/privacy/" class="hover:text-neutral-900 dark:hover:text-white">Privacy</a>
-          <a href="/terms/" class="hover:text-neutral-900 dark:hover:text-white">Terms</a>
-          <a href="/contact/" class="hover:text-neutral-900 dark:hover:text-white">Contact</a>
-        </div>
-      </div>
-    </footer>
-  </div>
-
+<body class="h-full font-sans bg-brand-cream text-neutral-900 dark:bg-[#0D1110] dark:text-neutral-100 antialiased selection:bg-brand-amber selection:text-brand-teal">
+  {% block content %}{% endblock %}
   <script>
     if (localStorage.getItem('t2a_theme') === 'dark') document.documentElement.classList.add('dark');
     function toggleTheme() {
       const isDark = document.documentElement.classList.toggle('dark');
       localStorage.setItem('t2a_theme', isDark ? 'dark' : 'light');
     }
-    (async function syncAuth() {
-      const token = localStorage.getItem('t2a_access');
-      if (!token) return;
-      try {
-        const res = await fetch('/api/v1/accounts/me/', { headers: { Authorization: `Bearer ${token}` } });
-        if (!res.ok) return;
-        const user = await res.json();
-        document.getElementById('topbar-auth').innerHTML = `
-          <span class="text-xs font-medium px-2 py-1 rounded bg-neutral-100 dark:bg-neutral-800 text-neutral-700 dark:text-neutral-300">Lvl ${user.profile?.level || 1}</span>
-          <span class="text-sm font-semibold">${user.display_name}</span>
-          <button onclick="localStorage.removeItem('t2a_access');localStorage.removeItem('t2a_refresh');location.reload();" class="px-2.5 py-1 rounded-lg text-xs font-medium text-brand-coral hover:bg-brand-coral/10">Logout</button>
-        `;
-      } catch (e) {}
-    })();
   </script>
 </body>
 </html>

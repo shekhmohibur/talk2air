@@ -132,7 +132,7 @@ function launchChat() {
     alert('You must confirm you are 18+ to start chatting.');
     return;
   }
-  window.location.href = `/chat/${selectedMode}/`;
+  window.location.href = `/?mode=${selectedMode}`;
 }
 </script>
 {% endblock %}
