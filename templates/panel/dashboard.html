@@ -16,6 +16,7 @@
       <button onclick="showTab('overview')" id="nav-overview" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl transition cursor-pointer">Overview</button>
       <button onclick="showTab('users')" id="nav-users" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl transition cursor-pointer">Users & Roles</button>
       <button onclick="showTab('payouts')" id="nav-payouts" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl transition cursor-pointer">Payout Queue</button>
+      <button onclick="showTab('moderation')" id="nav-moderation" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl transition cursor-pointer">Moderation</button>
       <button onclick="showTab('settings')" id="nav-settings" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl transition cursor-pointer">Platform Settings</button>
       <button onclick="showTab('audit')" id="nav-audit" class="nav-btn w-full text-left px-3 py-2.5 rounded-xl transition cursor-pointer">Audit Log</button>
     </nav>
@@ -437,7 +438,7 @@ async function loadWords() {
   if (lang) params.set('language', lang);
   if (cat) params.set('category', cat);
   if (q) params.set('q', q);
-  const res = await fetch('/panel/api/moderation/words/?' + params, { headers: headers() });
+  const res = await fetch('/panel/api/moderation/words/?' + params, { headers: apiHeaders() });
   const words = await res.json();
   const box = document.getElementById('words-list');
   if (!words.length) { box.innerHTML = '<div class="px-4 py-3 text-xs text-neutral-500">No banned words match this filter.</div>'; return; }
@@ -456,7 +457,7 @@ async function addWord(e) {
   const word = document.getElementById('word-new').value.trim();
   if (!word) return;
   const res = await fetch('/panel/api/moderation/words/', {
-    method: 'POST', headers: headers(),
+    method: 'POST', headers: apiHeaders(),
     body: JSON.stringify({
       word,
       language: document.getElementById('word-lang').value,
@@ -470,12 +471,12 @@ async function addWord(e) {
 
 async function deleteWord(id) {
   if (!confirm('Delete this banned word?')) return;
-  const res = await fetch('/panel/api/moderation/words/' + id + '/', { method: 'DELETE', headers: headers() });
+  const res = await fetch('/panel/api/moderation/words/' + id + '/', { method: 'DELETE', headers: apiHeaders() });
   if (res.ok) { loadWords(); loadStats(); }
 }
 
 async function loadIPBans() {
-  const res = await fetch('/panel/api/moderation/ip-bans/', { headers: headers() });
+  const res = await fetch('/panel/api/moderation/ip-bans/', { headers: apiHeaders() });
   const bans = await res.json();
   const box = document.getElementById('ipbans-list');
   if (!bans.length) { box.innerHTML = '<div class="px-4 py-3 text-xs text-neutral-500">No active IP bans.</div>'; return; }
@@ -491,7 +492,7 @@ async function addIPBan(e) {
   const ip = document.getElementById('ip-new').value.trim();
   if (!ip) return;
   const res = await fetch('/panel/api/moderation/ip-bans/', {
-    method: 'POST', headers: headers(),
+    method: 'POST', headers: apiHeaders(),
     body: JSON.stringify({ ip_address: ip, reason: document.getElementById('ip-reason').value.trim() }),
   });
   if (res.ok) { document.getElementById('ip-new').value = ''; document.getElementById('ip-reason').value = ''; loadIPBans(); }
@@ -500,12 +501,12 @@ async function addIPBan(e) {
 
 async function deleteIPBan(id) {
   if (!confirm('Remove this IP ban?')) return;
-  const res = await fetch('/panel/api/moderation/ip-bans/' + id + '/', { method: 'DELETE', headers: headers() });
+  const res = await fetch('/panel/api/moderation/ip-bans/' + id + '/', { method: 'DELETE', headers: apiHeaders() });
   if (res.ok) loadIPBans();
 }
 
 async function loadViolations() {
-  const res = await fetch('/panel/api/moderation/violations/', { headers: headers() });
+  const res = await fetch('/panel/api/moderation/violations/', { headers: apiHeaders() });
   const items = await res.json();
   const box = document.getElementById('violations-list');
   if (!items.length) { box.innerHTML = '<div class="px-4 py-3 text-xs text-neutral-500">No violations recorded yet.</div>'; return; }
